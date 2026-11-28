@@ -37,6 +37,13 @@
 </head>
 <body class="bg-mesh min-h-screen text-white antialiased">
   <div id="root"></div>
-  <script type="text/babel" src="app.js"></script>
+  <script>
+  fetch('app.js')
+    .then(r => r.text())
+    .then(code => {
+      const out = Babel.transform(code, { presets: ['react'] }).code;
+      (new Function(out))();
+    });
+</script>
 </body>
 </html>
