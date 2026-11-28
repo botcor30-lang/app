@@ -18,7 +18,7 @@
       --accent: #3b82f6;
     }
     
-    /* Темы */
+    /* Темы (п.30) */
     .theme-emerald { --bg-color: #0f172a; --accent: #10b981; --glass-bg: rgba(16, 185, 129, 0.05); }
     .theme-gold { --bg-color: #1a1a1a; --accent: #eab308; --glass-bg: rgba(234, 179, 8, 0.05); }
     .theme-cyber { --bg-color: #2e1065; --accent: #d946ef; --glass-bg: rgba(217, 70, 239, 0.05); }
@@ -31,7 +31,6 @@
       transition: background-color 0.5s ease;
     }
 
-    /* Стекло */
     .glass {
       background: var(--glass-bg);
       backdrop-filter: blur(24px) saturate(180%);
@@ -56,14 +55,12 @@
     }
     .glass-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.12); }
     
-    /* Анимации (п.23) */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-screen { animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     
-    /* 3D Эффект (п.10) */
     .card-3d { transition: transform 0.2s; }
     .card-3d:active { transform: scale(0.95) rotateX(5deg) rotateY(5deg); }
 
@@ -74,7 +71,7 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useRef } = React;
+    const { useState, useEffect } = React;
     const tg = window.Telegram?.WebApp;
 
     const Icons = {
@@ -92,29 +89,24 @@
       const [activeTab, setActiveTab] = useState('home');
       const [theme, setTheme] = useState('');
       
-      // Стейты данных
-      const [isStealth, setIsStealth] = useState(false); // п.22
+      const [isStealth, setIsStealth] = useState(false);
       const [profile, setProfile] = useState({ name: tg?.initDataUnsafe?.user?.first_name || 'Пользователь', bio: 'Digital-эксперт & Предприниматель', avatar: null });
       const [portfolio, setPortfolio] = useState([]);
       const [ideas, setIdeas] = useState([{ id: 1, text: 'Запустить новый продукт', folder: 'Входящие' }]);
       
-      // п.15 Kanban
       const [tasks, setTasks] = useState([
         { id: 1, title: 'Создать лендинг', status: 'todo' },
         { id: 2, title: 'Созвон с клиентом', status: 'progress' },
         { id: 3, title: 'Оплатить сервер', status: 'done' },
       ]);
 
-      // п.18 CRM
       const [clients] = useState([
         { id: 1, name: 'Иван Петров', company: 'TechCorp', lastContact: 'Вчера', total: '150,000' },
         { id: 2, name: 'Анна Смирнова', company: 'DesignStudio', lastContact: '3 дня назад', total: '80,000' },
       ]);
 
-      // п.14 Отзывы
       const [reviews, setReviews] = useState([{ id: 1, author: 'Алексей', text: 'Отличная работа, всё в срок!', rating: 5 }]);
 
-      // п.16 Помодоро
       const [timeLeft, setTimeLeft] = useState(25 * 60);
       const [isRunning, setIsRunning] = useState(false);
 
@@ -124,7 +116,7 @@
           interval = setInterval(() => setTimeLeft(t => t - 1), 1000);
         } else if (timeLeft === 0) {
           setIsRunning(false);
-          if(tg) tg.HapticFeedback.notificationOccurred('success');
+          if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         }
         return () => clearInterval(interval);
       }, [isRunning, timeLeft]);
@@ -143,16 +135,17 @@
           }
           return t;
         }));
-        if(tg) tg.HapticFeedback.impactOccurred('light');
+        if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       };
 
       const handleShare = () => {
         const url = `https://t.me/share/url?url=https://t.me/your_bot/app&text=Посмотрите мое премиальное портфолио!`;
-        if (tg) tg.openTelegramLink(url);
+        if (tg?.openTelegramLink) tg.openTelegramLink(url);
       };
 
       useEffect(() => {
-        if (tg) { tg.ready(); tg.expand(); }
+        if (tg?.ready) tg.ready();
+        if (tg?.expand) tg.expand();
       }, []);
 
       return (
@@ -160,7 +153,6 @@
           
           <div className="px-5 pt-8">
             
-            {/* --- 1. ГЛАВНАЯ --- */}
             {activeTab === 'home' && (
               <div className="space-y-6 animate-screen">
                 <header className="flex justify-between items-center">
@@ -173,9 +165,8 @@
                   </div>
                 </header>
                 
-                {/* Блок дохода с секретным режимом */}
                 <div className="glass p-5 relative overflow-hidden" onDoubleClick={() => setIsStealth(!isStealth)}>
-                  <div className="absolute top-2 right-2 text-xs text-gray-500">2x тап для скрытия</div>
+                  <div className="absolute top-2 right-2 text-[10px] text-gray-500">2x тап для скрытия</div>
                   <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Общий доход за месяц</p>
                   <h2 className="text-4xl font-semibold transition-all duration-300">
                     {isStealth ? '*** ***' : '₽ 145,000'}
@@ -185,7 +176,6 @@
                   </div>
                 </div>
 
-                {/* Помодоро-таймер (п.16) */}
                 <div className="glass p-5 flex items-center justify-between">
                   <div>
                     <p className="text-gray-400 text-xs uppercase mb-1">Фокус (Помодоро)</p>
@@ -201,7 +191,6 @@
               </div>
             )}
 
-            {/* --- 2. ИДЕИ --- */}
             {activeTab === 'ideas' && (
               <div className="space-y-6 animate-screen">
                 <header>
@@ -234,7 +223,6 @@
               </div>
             )}
 
-            {/* --- 3. ПОРТФОЛИО --- */}
             {activeTab === 'portfolio' && (
               <div className="space-y-6 animate-screen">
                 <header className="flex justify-between items-end">
@@ -247,7 +235,6 @@
                   </button>
                 </header>
 
-                {/* Аналитика (п.11) */}
                 <div className="glass p-4 grid grid-cols-2 gap-4 text-center">
                   <div>
                     <p className="text-xs text-gray-400">Просмотры</p>
@@ -267,7 +254,6 @@
                 ) : (
                   <div className="grid grid-cols-2 gap-4">
                     {portfolio.map(item => (
-                      /* 3D эффект (п.10) */
                       <div key={item.id} className="glass overflow-hidden aspect-square relative card-3d cursor-pointer">
                         {item.type.startsWith('video') ? (
                           <video src={item.url} className="w-full h-full object-cover" controls />
@@ -281,7 +267,6 @@
               </div>
             )}
 
-            {/* --- 4. БИЗНЕС (Kanban + CRM) --- */}
             {activeTab === 'business' && (
               <div className="space-y-6 animate-screen">
                 <header>
@@ -289,7 +274,6 @@
                   <p className="text-gray-400 text-sm">Задачи и клиенты</p>
                 </header>
 
-                {/* Kanban (п.15) */}
                 <div className="flex space-x-3 overflow-x-auto pb-4 snap-x">
                   {['todo', 'progress', 'done'].map(status => (
                     <div key={status} className="min-w-[140px] flex-1 space-y-2">
@@ -310,7 +294,6 @@
                   ))}
                 </div>
 
-                {/* CRM (п.18) */}
                 <div className="space-y-3">
                   <h2 className="font-semibold">База клиентов</h2>
                   {clients.map(client => (
@@ -329,14 +312,12 @@
               </div>
             )}
 
-            {/* --- 5. ПРОФИЛЬ --- */}
             {activeTab === 'profile' && (
               <div className="space-y-6 animate-screen">
                 <header>
                   <h1 className="text-2xl font-bold">Профиль</h1>
                 </header>
 
-                {/* Основная инфа */}
                 <div className="glass p-6 flex flex-col items-center relative">
                   <label className="w-24 h-24 rounded-full glass flex items-center justify-center overflow-hidden cursor-pointer relative group mb-3">
                     {profile.avatar ? <img src={profile.avatar} className="w-full h-full object-cover" /> : <Icons.Camera />}
@@ -349,7 +330,6 @@
                   <input value={profile.bio} onChange={(e) => setProfile({...profile, bio: e.target.value})} className="bg-transparent text-center text-sm text-gray-400 outline-none w-full" />
                 </div>
 
-                {/* Темы (п.30) */}
                 <div className="glass p-4">
                   <p className="text-sm text-gray-300 mb-3 font-medium">Выбор темы</p>
                   <div className="flex space-x-2">
@@ -368,7 +348,6 @@
                   </div>
                 </div>
 
-                {/* QR Код (п.29) */}
                 <div className="glass p-4 flex items-center justify-between">
                   <div>
                     <p className="font-medium">Ваш QR-код</p>
@@ -377,7 +356,6 @@
                   <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://t.me/your_bot/app&color=ffffff&bgcolor=00000000" alt="QR" className="w-16 h-16 rounded-lg bg-white/10 p-1" />
                 </div>
 
-                {/* Команда (п.27) */}
                 <div className="glass p-4">
                   <p className="text-sm text-gray-300 mb-3 font-medium">Моя команда</p>
                   <div className="flex space-x-3">
@@ -388,8 +366,18 @@
                   </div>
                 </div>
 
-                {/* Отзывы (п.14) */}
                 <div className="glass p-4">
                   <p className="text-sm text-gray-300 mb-3 font-medium">Стена отзывов</p>
                   <div className="space-y-3">
-           
+                    {reviews.map(r => (
+                      <div key={r.id} className="bg-black/20 p-3 rounded-xl">
+                        <p className="text-xs font-bold text-yellow-400">{'⭐'.repeat(r.rating)}</p>
+                        <p className="text-sm mt-1">{r.text}</p>
+                        <p className="text-xs text-gray-500 mt-1">— {r.author}</p>
+                      </div>
+                    ))}
+                    <button onClick={() => setReviews([{id: Date.now(), author: 'Вы', text: 'Новый отзыв!', rating: 5}, ...reviews])} className="text-xs text-blue-400">+ Добавить отзыв</button>
+                  </div>
+                </div>
+
+                <label className="glass-btn w-full py-4 flex justify-center items-center space-x-2 text-sm cur
