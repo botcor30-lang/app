@@ -3,61 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Business OS</title>
+  <title>Business OS Pro</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    /* Премиальный темный фон */
+    :root {
+      --bg-color: #121212;
+      --text-color: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --accent: #3b82f6;
+    }
+    
+    /* Темы */
+    .theme-emerald { --bg-color: #0f172a; --accent: #10b981; --glass-bg: rgba(16, 185, 129, 0.05); }
+    .theme-gold { --bg-color: #1a1a1a; --accent: #eab308; --glass-bg: rgba(234, 179, 8, 0.05); }
+    .theme-cyber { --bg-color: #2e1065; --accent: #d946ef; --glass-bg: rgba(217, 70, 239, 0.05); }
+
     body {
-      background-color: #121212;
-      color: #ffffff;
+      background-color: var(--bg-color);
+      color: var(--text-color);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.5s ease;
     }
 
-    /* Стеклянные элементы в стиле Apple Liquid Glass */
+    /* Стекло */
     .glass {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--glass-bg);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--glass-border);
       border-radius: 24px;
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
     }
-
-    /* Стеклянная плавающая навигация */
     .glass-nav {
-      background: rgba(30, 30, 30, 0.7);
+      background: rgba(20, 20, 20, 0.8);
       backdrop-filter: blur(30px) saturate(200%);
       -webkit-backdrop-filter: blur(30px) saturate(200%);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 30px;
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
-
-    /* Эффект "капли" для активной кнопки */
-    .nav-item-active {
-      background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: inset 0 2px 5px rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.2);
-      border-radius: 20px;
-    }
-
-    /* Стеклянные кнопки */
     .glass-btn {
       background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.15);
       transition: all 0.2s ease;
       border-radius: 16px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
     }
     .glass-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.12); }
     
-    /* Скрываем скроллбары */
+    /* Анимации (п.23) */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-screen { animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    
+    /* 3D Эффект (п.10) */
+    .card-3d { transition: transform 0.2s; }
+    .card-3d:active { transform: scale(0.95) rotateX(5deg) rotateY(5deg); }
+
     ::-webkit-scrollbar { display: none; }
   </style>
 </head>
@@ -68,49 +77,92 @@
     const { useState, useEffect, useRef } = React;
     const tg = window.Telegram?.WebApp;
 
-    /* --- Иконки (SVG) --- */
     const Icons = {
-      Home: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
-      Ideas: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>,
-      Portfolio: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>,
-      Business: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>,
-      Profile: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
-      Plus: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
-      Share: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>,
-      Camera: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>,
+      Home: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+      Ideas: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>,
+      Portfolio: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>,
+      Business: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>,
+      Profile: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+      Plus: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+      Share: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>,
+      Camera: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>,
     };
 
-    /* --- Главный компонент --- */
     function App() {
       const [activeTab, setActiveTab] = useState('home');
+      const [theme, setTheme] = useState('');
       
-      // Данные пользователя и портфолио
-      const [profile, setProfile] = useState({
-        name: tg?.initDataUnsafe?.user?.first_name || 'Пользователь',
-        bio: 'Нажмите, чтобы изменить описание профиля',
-        avatar: null
-      });
+      // Стейты данных
+      const [isStealth, setIsStealth] = useState(false); // п.22
+      const [profile, setProfile] = useState({ name: tg?.initDataUnsafe?.user?.first_name || 'Пользователь', bio: 'Digital-эксперт & Предприниматель', avatar: null });
       const [portfolio, setPortfolio] = useState([]);
-      const [ideas, setIdeas] = useState([{ id: 1, text: 'Запустить новый проект', folder: 'Входящие' }]);
+      const [ideas, setIdeas] = useState([{ id: 1, text: 'Запустить новый продукт', folder: 'Входящие' }]);
+      
+      // п.15 Kanban
+      const [tasks, setTasks] = useState([
+        { id: 1, title: 'Создать лендинг', status: 'todo' },
+        { id: 2, title: 'Созвон с клиентом', status: 'progress' },
+        { id: 3, title: 'Оплатить сервер', status: 'done' },
+      ]);
+
+      // п.18 CRM
+      const [clients] = useState([
+        { id: 1, name: 'Иван Петров', company: 'TechCorp', lastContact: 'Вчера', total: '150,000' },
+        { id: 2, name: 'Анна Смирнова', company: 'DesignStudio', lastContact: '3 дня назад', total: '80,000' },
+      ]);
+
+      // п.14 Отзывы
+      const [reviews, setReviews] = useState([{ id: 1, author: 'Алексей', text: 'Отличная работа, всё в срок!', rating: 5 }]);
+
+      // п.16 Помодоро
+      const [timeLeft, setTimeLeft] = useState(25 * 60);
+      const [isRunning, setIsRunning] = useState(false);
+
+      useEffect(() => {
+        let interval = null;
+        if (isRunning && timeLeft > 0) {
+          interval = setInterval(() => setTimeLeft(t => t - 1), 1000);
+        } else if (timeLeft === 0) {
+          setIsRunning(false);
+          if(tg) tg.HapticFeedback.notificationOccurred('success');
+        }
+        return () => clearInterval(interval);
+      }, [isRunning, timeLeft]);
+
+      const formatTime = (seconds) => {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      };
+
+      const moveTask = (id) => {
+        setTasks(tasks.map(t => {
+          if (t.id === id) {
+            if (t.status === 'todo') return { ...t, status: 'progress' };
+            if (t.status === 'progress') return { ...t, status: 'done' };
+          }
+          return t;
+        }));
+        if(tg) tg.HapticFeedback.impactOccurred('light');
+      };
+
+      const handleShare = () => {
+        const url = `https://t.me/share/url?url=https://t.me/your_bot/app&text=Посмотрите мое премиальное портфолио!`;
+        if (tg) tg.openTelegramLink(url);
+      };
 
       useEffect(() => {
         if (tg) { tg.ready(); tg.expand(); }
       }, []);
 
-      const handleShare = () => {
-        const url = `https://t.me/share/url?url=https://t.me/your_bot/app&text=Посмотрите мое портфолио!`;
-        if (tg) tg.openTelegramLink(url);
-      };
-
       return (
-        <div className="min-h-screen pb-28">
+        <div className={`min-h-screen pb-28 ${theme}`}>
           
-          {/* --- ЭКРАНЫ --- */}
           <div className="px-5 pt-8">
             
-            {/* 1. ГЛАВНАЯ (Дашборд) */}
+            {/* --- 1. ГЛАВНАЯ --- */}
             {activeTab === 'home' && (
-              <div className="space-y-6 animate-fade-in">
+              <div className="space-y-6 animate-screen">
                 <header className="flex justify-between items-center">
                   <div>
                     <h1 className="text-2xl font-bold">Главная</h1>
@@ -121,40 +173,44 @@
                   </div>
                 </header>
                 
-                <div className="glass p-5">
+                {/* Блок дохода с секретным режимом */}
+                <div className="glass p-5 relative overflow-hidden" onDoubleClick={() => setIsStealth(!isStealth)}>
+                  <div className="absolute top-2 right-2 text-xs text-gray-500">2x тап для скрытия</div>
                   <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Общий доход за месяц</p>
-                  <h2 className="text-4xl font-semibold">₽ 145,000</h2>
+                  <h2 className="text-4xl font-semibold transition-all duration-300">
+                    {isStealth ? '*** ***' : '₽ 145,000'}
+                  </h2>
                   <div className="mt-4 flex space-x-2">
                     <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">+15% к прошлому</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="glass p-4">
-                    <p className="text-gray-400 text-xs mb-1">Активные задачи</p>
-                    <p className="text-2xl font-bold">12</p>
+                {/* Помодоро-таймер (п.16) */}
+                <div className="glass p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-400 text-xs uppercase mb-1">Фокус (Помодоро)</p>
+                    <h3 className="text-3xl font-mono font-bold">{formatTime(timeLeft)}</h3>
                   </div>
-                  <div className="glass p-4">
-                    <p className="text-gray-400 text-xs mb-1">Клиенты</p>
-                    <p className="text-2xl font-bold">8</p>
-                  </div>
+                  <button 
+                    onClick={() => setIsRunning(!isRunning)}
+                    className={`glass-btn px-6 py-3 font-semibold ${isRunning ? 'text-red-400' : 'text-green-400'}`}
+                  >
+                    {isRunning ? 'Пауза' : 'Старт'}
+                  </button>
                 </div>
               </div>
             )}
 
-            {/* 2. ИДЕИ */}
+            {/* --- 2. ИДЕИ --- */}
             {activeTab === 'ideas' && (
-              <div className="space-y-6 animate-fade-in">
+              <div className="space-y-6 animate-screen">
                 <header>
                   <h1 className="text-2xl font-bold">Идеи</h1>
                   <p className="text-gray-400 text-sm">Записывайте и сортируйте мысли</p>
                 </header>
 
                 <div className="glass p-2 flex items-center space-x-2">
-                  <input 
-                    type="text" 
-                    placeholder="Новая идея..." 
-                    className="bg-transparent flex-1 p-3 outline-none text-white placeholder-gray-500"
+                  <input type="text" placeholder="Новая идея..." className="bg-transparent flex-1 p-3 outline-none text-white placeholder-gray-500"
                     onKeyDown={(e) => {
                       if(e.key === 'Enter' && e.target.value) {
                         setIdeas([{ id: Date.now(), text: e.target.value, folder: 'Входящие' }, ...ideas]);
@@ -178,28 +234,41 @@
               </div>
             )}
 
-            {/* 3. ПОРТФОЛИО */}
+            {/* --- 3. ПОРТФОЛИО --- */}
             {activeTab === 'portfolio' && (
-              <div className="space-y-6 animate-fade-in">
+              <div className="space-y-6 animate-screen">
                 <header className="flex justify-between items-end">
                   <div>
                     <h1 className="text-2xl font-bold">Портфолио</h1>
                     <p className="text-gray-400 text-sm">Ваши работы</p>
                   </div>
-                  <button onClick={handleShare} className="glass-btn px-4 py-2 text-sm flex items-center space-x-2 text-blue-300">
+                  <button onClick={handleShare} className="glass-btn px-4 py-2 text-sm flex items-center space-x-2" style={{color: 'var(--accent)'}}>
                     <Icons.Share /> <span>Ссылка</span>
                   </button>
                 </header>
 
+                {/* Аналитика (п.11) */}
+                <div className="glass p-4 grid grid-cols-2 gap-4 text-center">
+                  <div>
+                    <p className="text-xs text-gray-400">Просмотры</p>
+                    <p className="text-xl font-bold">1,248</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400">Клики по работам</p>
+                    <p className="text-xl font-bold">342</p>
+                  </div>
+                </div>
+
                 {portfolio.length === 0 ? (
-                  <div className="glass p-8 text-center text-gray-400 mt-10">
+                  <div className="glass p-8 text-center text-gray-400 mt-4">
                     <p>У вас пока нет работ</p>
                     <p className="text-xs mt-2">Добавьте их в разделе "Профиль"</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-4">
                     {portfolio.map(item => (
-                      <div key={item.id} className="glass overflow-hidden aspect-square relative">
+                      /* 3D эффект (п.10) */
+                      <div key={item.id} className="glass overflow-hidden aspect-square relative card-3d cursor-pointer">
                         {item.type.startsWith('video') ? (
                           <video src={item.url} className="w-full h-full object-cover" controls />
                         ) : (
@@ -212,135 +281,115 @@
               </div>
             )}
 
-            {/* 4. БИЗНЕС */}
+            {/* --- 4. БИЗНЕС (Kanban + CRM) --- */}
             {activeTab === 'business' && (
-              <div className="space-y-6 animate-fade-in">
+              <div className="space-y-6 animate-screen">
                 <header>
                   <h1 className="text-2xl font-bold">Управление</h1>
-                  <p className="text-gray-400 text-sm">Клиенты и проекты</p>
+                  <p className="text-gray-400 text-sm">Задачи и клиенты</p>
                 </header>
-                <div className="glass p-5 space-y-4">
-                  <div className="flex justify-between items-center border-b border-white/10 pb-3">
-                    <span className="font-medium">Разработка сайта</span>
-                    <span className="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full">В работе</span>
-                  </div>
-                  <div className="flex justify-between items-center border-b border-white/10 pb-3">
-                    <span className="font-medium">Дизайн логотипа</span>
-                    <span className="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded-full">Готово</span>
-                  </div>
-                  <button className="w-full glass-btn py-3 text-sm text-gray-300 mt-2">+ Добавить проект</button>
+
+                {/* Kanban (п.15) */}
+                <div className="flex space-x-3 overflow-x-auto pb-4 snap-x">
+                  {['todo', 'progress', 'done'].map(status => (
+                    <div key={status} className="min-w-[140px] flex-1 space-y-2">
+                      <p className="text-xs text-gray-400 uppercase font-semibold mb-2">
+                        {status === 'todo' ? 'Сделать' : status === 'progress' ? 'В работе' : 'Готово'}
+                      </p>
+                      {tasks.filter(t => t.status === status).map(task => (
+                        <div 
+                          key={task.id} 
+                          onClick={() => status !== 'done' && moveTask(task.id)}
+                          className="glass p-3 text-sm cursor-pointer hover:bg-white/10"
+                        >
+                          {task.title}
+                          {status !== 'done' && <p className="text-[10px] text-blue-400 mt-2">Нажми для свайпа →</p>}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
+                {/* CRM (п.18) */}
+                <div className="space-y-3">
+                  <h2 className="font-semibold">База клиентов</h2>
+                  {clients.map(client => (
+                    <div key={client.id} className="glass p-4">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="font-bold">{client.name}</p>
+                          <p className="text-xs text-gray-400">{client.company}</p>
+                        </div>
+                        <p className="font-semibold text-green-400">{isStealth ? '***' : `₽ ${client.total}`}</p>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-2">Последний контакт: {client.lastContact}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* 5. ПРОФИЛЬ (Кастомизация) */}
+            {/* --- 5. ПРОФИЛЬ --- */}
             {activeTab === 'profile' && (
-              <div className="space-y-6 animate-fade-in">
+              <div className="space-y-6 animate-screen">
                 <header>
                   <h1 className="text-2xl font-bold">Профиль</h1>
-                  <p className="text-gray-400 text-sm">Настройки и контент</p>
                 </header>
 
-                {/* Аватарка */}
-                <div className="glass p-6 flex flex-col items-center">
-                  <label className="w-24 h-24 rounded-full glass flex items-center justify-center overflow-hidden cursor-pointer relative group">
-                    {profile.avatar ? (
-                      <img src={profile.avatar} className="w-full h-full object-cover" />
-                    ) : (
-                      <Icons.Camera />
-                    )}
-                    <input 
-                      type="file" 
-                      accept="image/*" 
-                      className="hidden" 
-                      onChange={(e) => {
-                        const file = e.target.files[0];
-                        if(file) setProfile({...profile, avatar: URL.createObjectURL(file)});
-                      }} 
-                    />
+                {/* Основная инфа */}
+                <div className="glass p-6 flex flex-col items-center relative">
+                  <label className="w-24 h-24 rounded-full glass flex items-center justify-center overflow-hidden cursor-pointer relative group mb-3">
+                    {profile.avatar ? <img src={profile.avatar} className="w-full h-full object-cover" /> : <Icons.Camera />}
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                      const file = e.target.files[0];
+                      if(file) setProfile({...profile, avatar: URL.createObjectURL(file)});
+                    }} />
                   </label>
-                  <p className="text-xs text-gray-400 mt-3">Нажмите, чтобы изменить</p>
+                  <input value={profile.name} onChange={(e) => setProfile({...profile, name: e.target.value})} className="bg-transparent text-center font-bold outline-none w-full mb-1" />
+                  <input value={profile.bio} onChange={(e) => setProfile({...profile, bio: e.target.value})} className="bg-transparent text-center text-sm text-gray-400 outline-none w-full" />
                 </div>
 
-                {/* Имя и Описание */}
-                <div className="space-y-3">
-                  <input 
-                    value={profile.name}
-                    onChange={(e) => setProfile({...profile, name: e.target.value})}
-                    className="w-full glass p-4 outline-none font-semibold text-lg bg-transparent"
-                    placeholder="Ваше имя"
-                  />
-                  <textarea 
-                    value={profile.bio}
-                    onChange={(e) => setProfile({...profile, bio: e.target.value})}
-                    className="w-full glass p-4 outline-none text-sm bg-transparent resize-none"
-                    rows="3"
-                    placeholder="О себе"
-                  />
-                </div>
-
-                {/* Загрузка работ */}
+                {/* Темы (п.30) */}
                 <div className="glass p-4">
-                  <p className="text-sm text-gray-300 mb-3 font-medium">Добавить работу в портфолио</p>
-                  <label className="glass-btn w-full py-3 flex justify-center items-center space-x-2 text-sm cursor-pointer">
-                    <Icons.Plus />
-                    <span>Загрузить фото или видео</span>
-                    <input 
-                      type="file" 
-                      accept="image/*,video/*" 
-                      className="hidden" 
-                      onChange={(e) => {
-                        const file = e.target.files[0];
-                        if(file) {
-                          setPortfolio([{ id: Date.now(), url: URL.createObjectURL(file), type: file.type }, ...portfolio]);
-                          alert('Работа добавлена в раздел Портфолио!');
-                        }
-                      }} 
-                    />
-                  </label>
+                  <p className="text-sm text-gray-300 mb-3 font-medium">Выбор темы</p>
+                  <div className="flex space-x-2">
+                    {[
+                      { id: '', name: 'Dark', color: '#121212' },
+                      { id: 'theme-emerald', name: 'Emerald', color: '#10b981' },
+                      { id: 'theme-gold', name: 'Gold', color: '#eab308' },
+                      { id: 'theme-cyber', name: 'Cyber', color: '#d946ef' },
+                    ].map(t => (
+                      <button 
+                        key={t.id} onClick={() => setTheme(t.id)}
+                        className={`w-10 h-10 rounded-full border-2 ${theme === t.id ? 'border-white' : 'border-transparent'}`}
+                        style={{ backgroundColor: t.color }}
+                      />
+                    ))}
+                  </div>
                 </div>
 
-                {/* Кнопка Поделиться */}
-                <button 
-                  onClick={handleShare}
-                  className="w-full py-4 rounded-2xl font-semibold text-white glass-btn flex justify-center items-center space-x-2 text-lg"
-                >
-                  <Icons.Share />
-                  <span>Поделиться профилем</span>
-                </button>
-              </div>
-            )}
-          </div>
+                {/* QR Код (п.29) */}
+                <div className="glass p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Ваш QR-код</p>
+                    <p className="text-xs text-gray-400">Для быстрого доступа</p>
+                  </div>
+                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://t.me/your_bot/app&color=ffffff&bgcolor=00000000" alt="QR" className="w-16 h-16 rounded-lg bg-white/10 p-1" />
+                </div>
 
-          {/* --- НИЖНЯЯ ПАНЕЛЬ (Liquid Glass) --- */}
-          <div className="fixed bottom-6 left-4 right-4 z-50">
-            <div className="glass-nav flex justify-between items-center p-2">
-              {[
-                { id: 'home', icon: Icons.Home, label: 'Главная' },
-                { id: 'ideas', icon: Icons.Ideas, label: 'Идеи' },
-                { id: 'portfolio', icon: Icons.Portfolio, label: 'Работы' },
-                { id: 'business', icon: Icons.Business, label: 'Бизнес' },
-                { id: 'profile', icon: Icons.Profile, label: 'Профиль' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex flex-col items-center justify-center w-[18%] py-2 transition-all duration-300 ${
-                    activeTab === tab.id ? 'nav-item-active text-white' : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  <tab.icon />
-                  <span className="text-[10px] mt-1 font-medium">{tab.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+                {/* Команда (п.27) */}
+                <div className="glass p-4">
+                  <p className="text-sm text-gray-300 mb-3 font-medium">Моя команда</p>
+                  <div className="flex space-x-3">
+                    {[1, 2].map(i => (
+                      <div key={i} className="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-sm">👤</div>
+                    ))}
+                    <div className="w-10 h-10 rounded-full glass-btn flex items-center justify-center text-gray-400"><Icons.Plus /></div>
+                  </div>
+                </div>
 
-        </div>
-      );
-    }
-
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
-</body>
-</html>
+                {/* Отзывы (п.14) */}
+                <div className="glass p-4">
+                  <p className="text-sm text-gray-300 mb-3 font-medium">Стена отзывов</p>
+                  <div className="space-y-3">
+           
